@@ -55,12 +55,14 @@ relabs_filtered_neg <- relabs_filtered_neg %>%
 path_to_CD34_output = here("Data/species_comparison_data_analysis/pos/20260129_DBT003ACADAF_Compounds_nested_pos.xlsx") 
 path_to_annotation_corrections = here("Data/species_comparison_data_analysis/pos/annotation_corrections.csv")
 path_to_metadata = here("Data/species_comparison_data_analysis/pos/metadata_pos.csv")
+path_to_annotation_corrections = here("Data/species_comparison_data_analysis/pos/annotation_corrections_pos.csv")
 rts = read_csv(here("Data/species_comparison_data_analysis/pos/mcf_rt_pos.csv"))
 
 
 relabs_pos <- format_CD34_output(
     path_to_CD34_output,
-    path_to_metadata
+    path_to_metadata,
+    path_to_annotation_corrections
 )
 
 relabs_filtered_pos <- relabs_pos %>% 

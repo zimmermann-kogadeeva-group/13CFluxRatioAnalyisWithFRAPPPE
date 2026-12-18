@@ -24,10 +24,17 @@ format_pvalue <- function(pvalue) {
 
 pivot_wider_fortables <- function(df, mode = NA) {
   
-    output <- df %>% 
-      mutate(sample_name = paste0(experiment, "_", strain, "_", medium, "_", brep)) %>% 
-      pivot_wider(id_cols = c("identifier", "isotopologue", "mzCloud", "mzVault", "rt_min"), names_from = "sample_name", values_from = "relab") 
+    id_cols <- c("identifier", "isotopologue", "mzCloud", "mzVault", "rt_min")
     
+    output <- df %>%
+      mutate(sample_name = paste0(experiment, "_", strain, "_", medium, "_", brep)) %>%
+      pivot_wider(id_cols = all_of(id_cols),
+                  names_from = "sample_name",
+                  values_from = "relab")
+    
+    output <- output %>%
+      select(all_of(id_cols), sort(setdiff(names(.), id_cols)))
+      
     if(!(is.na(mode))) {
         
         output <- output %>% 
@@ -323,6 +330,7 @@ identify_duplicate_feats <- function(relabs) {
   
   duplicate_feats <- relabs %>% 
     select(Name, rt_min, identifier, area_max) %>% 
+    mutate(area_max = as.double(area_max)) %>% 
     unique() %>% 
     group_by(Name) %>% 
     mutate(marked_duplicate = ifelse(max(area_max) == area_max, FALSE, TRUE)) %>% 
@@ -491,22 +499,31 @@ plot_labeling_pattern <- function(relabs, ident, output_dir, by_strain = FALSE, 
         ylab("mean relative \nisotopologue abundance") + 
         theme_bw() + 
         scale_fill_manual(values = colors) + 
-        ylim(0,1) + 
+        coord_cartesian(ylim = c(0,1)) + 
         facet_wrap(. ~ identifier) + 
         theme(
             panel.grid.major = element_blank(), 
             panel.grid.minor = element_blank(), 
-            strip.background = element_rect(fill = "white")
+            strip.background = element_rect(fill = "white") # ,
+            # axis.text.x = element_text(angle = 45, hjust = 1) 
         )
     
+# 
+#     ggsave(
+#         p, 
+#         filename = paste0(f, "_", lvl, ".pdf"), 
+#         path = output_dir,
+#         width = 5.5*0.85,
+#         height = 2.5*0.85
+#     )   
 
     ggsave(
-        p, 
-        filename = paste0(f, "_", lvl, ".pdf"), 
-        path = output_dir,
-        width = 4.5,
-        height = 2.5
-    )   
+      p,
+      filename = paste0(f, "_", lvl, ".pdf"),
+      path = output_dir,
+      width = 4.5,
+      height = 2.5
+    )
 }
 
 plot_labeling_pattern_timeseries <- function(relabs, ident, output_dir) {
@@ -668,7 +685,7 @@ plot_cosine_similarities_boxplot <- function(cosine_sim, comp, title, output_dir
     
     ggplot(cosine_sim_filt, aes(x = !! sym(comp), y = cosim)) + 
         geom_boxplot(outlier.shape = NA) + 
-        geom_point(position = position_jitter(width = 0.2), alpha = 0.6) + 
+        geom_point(position = position_jitter(width = 0.2, seed = 42), alpha = 0.6) + 
         geom_text(data = nfeat, aes(x = !! sym(comp), y = 1, label = paste0("n=", n), vjust = -1), 
                   inherit.aes = FALSE, size = 4) +
         theme_bw() + 

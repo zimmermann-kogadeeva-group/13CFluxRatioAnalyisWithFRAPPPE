@@ -62,7 +62,8 @@ rts = read_csv(here("Data/Buni_cofeed_comparison_data_analysis/20250822_DBT003V5
 
 relabs_pos <- format_CD34_output(
     path_to_CD34_output,
-    path_to_metadata
+    path_to_metadata,
+    path_to_annotation_corrections
 )
 # 
 # write_csv(pivot_wider_fortables(relabs_pos, "pos"), here("Output/Buni_cofeed_comparison_data_analysis/pos/relabs_unfiltered.csv"))
@@ -103,7 +104,6 @@ relabs_filtered_remdup %>%
   separate_wider_delim(identifier, delim = "_", names = c("name", "mz", "rt"), too_many = "debug") %>% 
   mutate(experiment = "cofeed_comparison") %>% 
   write_csv(here("Output/Buni_cofeed_comparison_data_analysis/features_for_metabolights.csv"))
-
 
 ```
 
